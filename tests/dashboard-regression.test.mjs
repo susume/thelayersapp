@@ -268,3 +268,129 @@ test('inbox prioritizes action items and labels protection state semantically', 
   assert.match(html, /inbox-item\.safety\.severity-high/);
   assert.match(html, /aria-pressed/);
 });
+
+test('family groups keep placeholders separate and count only outstanding activity', () => {
+  const c = runtime(['getDeviceLabel','getChildLabel','getFamilyIdentity','aggregateFamilyHealth','familyGroupsFromCache'], {
+    devices: ['a','b','c','d'], _deviceInfoCache: {
+      a: {child_name:'My child'}, b:{child_name:'Child'}, c:{child_name:'Mia'}, d:{child_name:' mia '},
+    }, _deviceStatusCache: {}, _devicePendingCache:{c:[{status:'pending'},{status:'approved'}]},
+    _deviceAlertsCache:{d:[{read:true},{read:false}]}, T:key=>key,
+    familyHealthFor:()=>({protectionState:'protected'}),
+  });
+  const groups = c.familyGroupsFromCache();
+  assert.equal(groups.length, 3);
+  assert.equal(groups[2].deviceCount, 2);
+  assert.equal(groups[2].devices[0].pendingCount, 1);
+  assert.equal(groups[2].devices[1].unreadAlerts, 1);
+  assert.notEqual(c.getFamilyIdentity({child_id:'1',child_name:'Mia'},'a').key,
+                  c.getFamilyIdentity({child_id:'2',child_name:'Mia'},'b').key);
+});
+
+test('a failed account read never triggers an account replacement', async () => {
+  let writes = 0;
+  const start = html.indexOf('onAuthStateChanged(auth, async (user)');
+  const end = html.indexOf('\n    });', start) + 8;
+  const context = { onAuthStateChanged: (_,fn)=>fn, auth:{}, document:{querySelectorAll:()=>[]},
+    get:async()=>{ throw Error('offline'); }, ref:()=>{}, firebasePath:()=>{}, USERS_ROOT:'users', db:{},
+    set:()=>writes++, runTransaction:()=>writes++, showToast:()=>{}, showScreen:()=>{}, T:key=>key,
+    console:{error:()=>{}} };
+  const handle = vm.runInNewContext(html.slice(start,end),context);
+  await handle({uid:'parent'});
+  assert.equal(writes,0);
+});
+
+test('pairing preserves child metadata and rejects account changes and reused codes', async () => {
+  let record = {child_name:'Mia',paired_at:123};
+  const c = runtime(['linkDeviceInfo','clearClaimedCode'], {
+    currentUser:{uid:'parent'}, db:{}, GUARD_ROOT:'guard', ref:()=>{}, firebasePath:()=>{},
+    runTransaction: async (_,change)=>{
+      const next = change(record);
+      if (next !== undefined) record = next;
+      return {committed:next !== undefined};
+    },
+  });
+  await c.linkDeviceInfo('pc','parent',456);
+  assert.equal(record.child_name,'Mia');
+  assert.equal(record.paired_at,123);
+  c.currentUser = {uid:'other'};
+  await assert.rejects(c.linkDeviceInfo('pc','other',789));
+  await assert.rejects(c.linkDeviceInfo('pc','parent',789));
+  record = {paired:true,parent_auth_uid:'parent',device_id:'pc',paired_at:456};
+  await c.clearClaimedCode('LG-1234','parent','pc',123);
+  assert.equal(record.paired_at,456);
+  await c.clearClaimedCode('LG-1234','parent','pc',456);
+  assert.equal(record,null);
+});
+
+test('adding another device waits for the current PIN and preserves an existing PIN', () => {
+  const events = [];
+  const c = runtime(['finishDeviceSetup'], {
+    pairingSuccessDeviceId:'first', devices:['first'], needsPairingPin:true,
+    document:{getElementById:()=>({style:{}})}, showScreen:id=>events.push(id),
+    startPairing:()=>events.push('pair'), attachListeners:()=>events.push('listen'),
+  });
+  c.finishDeviceSetup(true);
+  assert.deepEqual(events,['screenPinCreate']);
+  c.needsPairingPin = false;
+  c.finishDeviceSetup(c.addAfterPin);
+  assert.deepEqual(events,['screenPinCreate','pair']);
+  c.finishDeviceSetup(false);
+  assert.deepEqual(events.slice(-2),['screenDashboard','listen']);
+});
+
+test('family allowance sums distinct fresh reports and sends only peer usage', () => {
+  const c = runtime(['poolUsage','deviceAllowance'], { HEARTBEAT_TIMEOUT_MS:120000 });
+  const now = 1800000000000;
+  const a = {shared_time_version:1, online:true, usage_day:'2026-12-14', last_seen:now, screen_time_today_mins:25};
+  const b = {...a,screen_time_today_mins:40};
+  const usage = c.poolUsage(['a','b'], {a,b}, now);
+  assert.equal(usage.total,65);
+  assert.deepEqual([...usage.others],[40,25]);
+  assert.equal(c.poolUsage(['a','a'],{a},now),null);
+  for (const change of [{usage_day:'2026-12-15'},{last_seen:now-120000},{online:false},{shared_time_version:0},{screen_time_today_mins:-1}]) {
+    assert.equal(c.poolUsage(['a','b'],{a,b:{...b,...change}},now),null);
+  }
+  const shared_time = {id:'pool',minutes:90,other_mins:40,day:a.usage_day};
+  assert.equal(c.deviceAllowance({shared_time},a),50);
+  assert.equal(c.deviceAllowance({shared_time,daily_limit_mins:20},a),20);
+  assert.equal(c.deviceAllowance({shared_time},{...a,usage_day:'2026-12-15'}),90);
+  shared_time.other_mins = 100;
+  assert.equal(c.deviceAllowance({shared_time},a),0);
+});
+
+test('shared time sync cannot restore a removed or replaced group', async () => {
+  const expected = {id:'old',minutes:60, day:'2026-12-14',other_mins:10};
+  let live = null;
+  const c = runtime(['syncPool'], {
+    devices:['a'],sharedRules:new Map([['a',expected]]),syncingPools:new Set(),
+    db:{},ref:()=>{},GUARD_ROOT:'guard',firebasePath:()=>{},
+    runTransaction:async (_,change)=>{ const result = change(live); if(result !== undefined) live=result; },
+  });
+  const sync = ()=>c.syncPool('old',['a'],{day:expected.day,others:[20]});
+  await sync();
+  assert.equal(live,null);
+  live = {...expected,id:'new'};
+  await sync();
+  assert.equal(live.other_mins,10);
+  live = expected;
+  await sync();
+  assert.equal(live.other_mins,20);
+});
+
+test('Chrome transfer contains only distinct normalized domains', () => {
+  const c = runtime(['normaliseDomain','chromeDomains'],{URL});
+  assert.deepEqual([...c.chromeDomains(['https://www.example.org/path?q=family','example.org',null,{name:'Mia'},'invalid'])],['example.org']);
+});
+
+test('each dashboard language owns one set of shared time and Chrome labels', () => {
+  const source = html.replace(/\r\n/g,'\n');
+  const labels = ['Shared daily time','1日の共有時間','每日共享时长','Thời gian chung mỗi ngày'];
+  for (const [index, lang] of ['en','ja','zh','vi'].entries()) {
+    const start = source.indexOf('Object.assign(DASHBOARD_COPY.'+lang+', {\n      chrome_share:');
+    assert.notEqual(start,-1);
+    const block = source.slice(start,source.indexOf('\n    });',start));
+    assert.equal((block.match(/pool_title:/g)||[]).length,1);
+    assert.equal((block.match(/chrome_share:/g)||[]).length,1);
+    assert.ok(block.includes(labels[index]));
+  }
+});
