@@ -12,6 +12,8 @@ or add a Mac testing/release task. Mac browsers can still use the parent web
 dashboard and supported browser extensions. Layers Talk is legacy compatibility
 code, not an active offer.
 
+See the [system guide](https://github.com/susume/layers/blob/main/docs/SYSTEM.md) and
+[architecture](https://github.com/susume/layers/blob/main/docs/architecture.md) for Guard data flows and Firebase environments.
 Use the [current system handoff](https://github.com/susume/layers/blob/main/docs/HANDOFF.md)
 for repository ownership, active products, verification and outstanding work.
 The [product audit](docs/product-audit-2026-10-03.md) records the website claims.
