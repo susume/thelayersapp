@@ -2470,6 +2470,15 @@
             <div id="addSiteMessage" class="inline-message" role="status" aria-live="polite"></div>
             <button type="button" disabled id="chromeTransfer" class="btn btn-outline" data-i18n="chrome_share">Share websites with Chrome</button>
             <p id="chromeTransferStatus" class="family-inferred-note" role="status"></p>
+            <section id="remoteChrome" hidden>
+              <p class="family-inferred-note" data-i18n="remote_help"></p>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">
+                <button type="button" class="btn btn-outline" id="remoteIssue" data-i18n="remote_issue"></button>
+                <button type="button" class="btn btn-outline" id="remoteRevoke" data-i18n="remote_revoke"></button>
+              </div>
+              <input class="input" id="remoteCode" type="text" aria-labelledby="remoteIssue" autocomplete="off" readonly hidden>
+              <p class="family-inferred-note" role="status" id="remoteFeedback"></p>
+            </section>
             <div id="blockedSitesList" class="card-scroll card-scroll-fade">
               <div class="empty-state compact" data-i18n="controls_no_blocked_sites">No websites blocked</div>
             </div>
@@ -2756,6 +2765,9 @@
     // ============================================================
     // Constants
     // ============================================================
+    // Release switches stay off until authenticated device migration is verified.
+    const BACKGROUND_SYNC = false;
+    const REMOTE_CHROME = false;
     const GUARD_ROOT = 'guard';
     const USERS_ROOT = 'guard_users';
     const DEV_KEYS = ['LAYERS-DEV-2026'];
@@ -4388,6 +4400,12 @@
       chrome_share: "Share websites with Chrome",
       chrome_help: "One-time copy of blocked domains only. Open Guard for Chrome in this profile and choose Parent Controls → Websites → Review websites within two minutes.",
       chrome_sent: "List sent for review. Confirm it in Chrome.",
+      remote_help: "Link one Chrome profile to this device’s blocked websites. Enter the code in Chrome Parent Controls within five minutes. Linking replaces the previous profile. Revoking stops updates. Disconnect in Chrome to remove the saved copy.",
+      remote_issue: "Get Chrome link code",
+      remote_revoke: "Revoke Chrome link",
+      remote_done: "Link revoked.",
+      remote_expired: "Code expired.",
+      remote_pool: "Background sync uses current reports from all linked devices. Offline devices retain their last synced limit.",
       pool_title: "Shared daily time",
       pool_hint: "Choose devices for one child. Each minute on each device counts, including simultaneous use. Shorter device limits still apply.",
       pool_sync: "Keep this dashboard open and online to update totals. Offline devices use the last synced allowance. Totals can lag behind actual use.",
@@ -4417,6 +4435,12 @@
       chrome_share: "Chrome にサイトを共有",
       chrome_help: "ブロック対象のドメインのみを一度コピーします。2分以内に同じプロファイルで拡張機能の保護者設定から「サイトを確認」を選択します。",
       chrome_sent: "送信しました。Chrome で確認してください。",
+      remote_help: "この端末のブロックリストと Chrome のプロファイル1つを連携します。5分以内に保護者設定でコードを入力してください。前の連携は置き換わります。更新停止後も保存済みのリストは Chrome で連携解除するまで残ります。",
+      remote_issue: "Chrome 連携コードを取得",
+      remote_revoke: "Chrome の更新を停止",
+      remote_done: "更新を停止しました。",
+      remote_expired: "コードの期限が切れました。",
+      remote_pool: "連携した全端末の最新情報でバックグラウンド同期します。オフラインでは前回の上限を使用します。",
       pool_title: "1日の共有時間",
       pool_hint: "お子さま1人分の端末を選びます。同時使用も端末ごとに加算し、端末別の短い制限を優先します。",
       pool_sync: "合計の更新にはダッシュボードを開いたままオンラインにしてください。オフラインの端末は前回の同期値を使用します。反映に遅れが生じます。",
@@ -4446,6 +4470,12 @@
       chrome_share: "向 Chrome 共享网站",
       chrome_help: "仅复制一次被屏蔽的域名。请在两分钟内打开同一浏览器个人资料的扩展程序，在家长设置中选择“查看网站”。",
       chrome_sent: "已发送列表。请在 Chrome 中确认。",
+      remote_help: "将一个 Chrome 个人资料关联到本设备的屏蔽列表。请在五分钟内在扩展程序家长设置中输入代码。新关联会替换旧关联。撤销后停止更新，请在 Chrome 中断开以移除副本。",
+      remote_issue: "获取 Chrome 关联码",
+      remote_revoke: "撤销 Chrome 关联",
+      remote_done: "关联已撤销。",
+      remote_expired: "代码已过期。",
+      remote_pool: "后台同步使用所有关联设备的最新报告。离线时使用上次同步的限额。",
       pool_title: "每日共享时长",
       pool_hint: "选择同一孩子的设备。同时使用时分别计时。较短的单台设备限制仍然有效。",
       pool_sync: "请保持此面板打开并联网以更新总时长。离线设备使用上次同步的限额，统计可能有延迟。",
@@ -4475,6 +4505,12 @@
       chrome_share: "Chia sẻ trang web với Chrome",
       chrome_help: "Chỉ sao chép tên miền bị chặn một lần. Trong hai phút, vào phần phụ huynh của tiện ích Chrome trong cùng hồ sơ và chọn Xem trang web.",
       chrome_sent: "Đã gửi danh sách. Hãy xác nhận trong Chrome.",
+      remote_help: "Liên kết một hồ sơ Chrome với danh sách chặn của thiết bị. Nhập mã trong phần phụ huynh trong 5 phút. Liên kết mới thay thế liên kết cũ. Thu hồi sẽ dừng cập nhật. Ngắt kết nối trong Chrome để xóa bản sao.",
+      remote_issue: "Lấy mã liên kết Chrome",
+      remote_revoke: "Thu hồi liên kết Chrome",
+      remote_done: "Đã thu hồi liên kết.",
+      remote_expired: "Mã đã hết hạn.",
+      remote_pool: "Đồng bộ nền dùng báo cáo mới của mọi thiết bị. Thiết bị ngoại tuyến giữ giới hạn đã đồng bộ.",
       pool_title: "Thời gian chung mỗi ngày",
       pool_hint: "Chọn thiết bị của một trẻ. Tính từng phút trên mỗi thiết bị, kể cả khi dùng đồng thời. Giới hạn riêng ngắn hơn vẫn áp dụng.",
       pool_sync: "Giữ bảng điều khiển mở và trực tuyến để cập nhật tổng. Thiết bị ngoại tuyến dùng hạn mức đồng bộ gần nhất. Số liệu có thể trễ.",
@@ -4503,6 +4539,7 @@
 
     let currentLang = localStorage.getItem('guard_dashboard_lang') || 'en';
     function T(key) {
+      if (key === 'pool_sync' && BACKGROUND_SYNC) key = 'remote_pool';
       return (DASHBOARD_COPY[currentLang] && DASHBOARD_COPY[currentLang][key])
         || (STRINGS[currentLang] && STRINGS[currentLang][key])
         || DASHBOARD_COPY.en[key]
@@ -5979,6 +6016,7 @@
     }
 
     function detachListeners() {
+      clearRemoteCode();
       sharedRules.clear();
       document.getElementById('poolChoices').replaceChildren();
       delete document.getElementById('poolChoices').dataset.signature;
@@ -7444,6 +7482,60 @@
     };
 
     // ── Block/unblock site ──
+    let remoteCodeTimer;
+    let remoteRequest = 0;
+    const remoteCode = document.getElementById('remoteCode');
+    const remoteFeedback = document.getElementById('remoteFeedback');
+    function clearRemoteCode() {
+      ++remoteRequest;
+      clearTimeout(remoteCodeTimer);
+      remoteCode.value = '';
+      remoteCode.hidden = true;
+      remoteFeedback.textContent = '';
+    }
+    async function remoteAction(action, did, session) {
+      if (!REMOTE_CHROME || !did || currentDeviceId !== did || session !== _deviceSession || !currentUser) return;
+      clearRemoteCode();
+      const request = remoteRequest;
+      const actor = currentUser;
+      remoteFeedback.textContent = '…';
+      try {
+        const token = await actor.getIdToken();
+        if (request !== remoteRequest || actor !== currentUser) return;
+        const res = await fetch('https://asia-southeast1-layers-classroom-794f6.cloudfunctions.net/guardChrome', {
+          method:'POST', redirect:'error', credentials:'omit', cache:'no-store', referrerPolicy:'no-referrer',
+          headers:{Authorization:'Bearer ' + token,'Content-Type':'application/json'},
+          body:JSON.stringify({action,id:did}), signal:AbortSignal.timeout(15000),
+        });
+        if (!res.ok) throw Error();
+        const result = await res.json();
+        if (actor !== currentUser || request !== remoteRequest || currentDeviceId !== did) return;
+        if (action === 'revoke' && result.revoked) {
+          remoteFeedback.textContent = T('remote_done');
+          return;
+        }
+        if (!result.code?.startsWith(did + '.')) throw Error();
+        remoteFeedback.textContent = '';
+        remoteCode.value = result.code;
+        remoteCode.hidden = false;
+        remoteCode.select();
+        remoteCodeTimer = setTimeout(() => {
+          clearRemoteCode();
+          remoteFeedback.textContent = T('remote_expired');
+        }, 300000);
+      } catch {
+        if (request === remoteRequest) remoteFeedback.textContent = T('error_generic');
+      }
+    }
+    if (REMOTE_CHROME) {
+      document.getElementById('remoteChrome').hidden = false;
+      document.getElementById('remoteIssue').addEventListener('click', () => remoteAction('issue', currentDeviceId, _deviceSession));
+      document.getElementById('remoteRevoke').addEventListener('click', () => {
+        const did = currentDeviceId, session = _deviceSession;
+        showConfirm(T('remote_revoke'), poolDeviceName(did), () => remoteAction('revoke', did, session));
+      });
+    }
+
     let chromeTransferTimer;
     function resetChromeTransfer(message = '') {
       clearTimeout(chromeTransferTimer);
