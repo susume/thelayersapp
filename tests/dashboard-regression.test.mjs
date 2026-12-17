@@ -290,7 +290,7 @@ test('a failed account read never triggers an account replacement', async () => 
   let writes = 0;
   const start = html.indexOf('onAuthStateChanged(auth, async (user)');
   const end = html.indexOf('\n    });', start) + 8;
-  const context = { onAuthStateChanged: (_,fn)=>fn, auth:{}, document:{querySelectorAll:()=>[]},
+  const context = { guardPaused:false, onAuthStateChanged: (_,fn)=>fn, auth:{}, document:{querySelectorAll:()=>[]},
     get:async()=>{ throw Error('offline'); }, ref:()=>{}, firebasePath:()=>{}, USERS_ROOT:'users', db:{},
     set:()=>writes++, runTransaction:()=>writes++, showToast:()=>{}, showScreen:()=>{}, T:key=>key,
     console:{error:()=>{}} };
@@ -393,4 +393,17 @@ test('each dashboard language owns one set of shared time and Chrome labels', ()
     assert.equal((block.match(/chrome_share:/g)||[]).length,1);
     assert.ok(block.includes(labels[index]));
   }
+});
+
+test('shared database maintenance allows sign-out without loading accounts or starting device listeners', async () => {
+  const start = html.indexOf('onAuthStateChanged(auth, async (user)');
+  const end = html.indexOf('\n    });', start) + 8;
+  const maintenanceLogout = { hidden: true };
+  const context = { guardPaused:true, maintenanceLogout, auth:{},
+    onAuthStateChanged: (_, fn) => fn, showScreen: id => assert.equal(id,'screenAuth') };
+  const handle = vm.runInNewContext(html.slice(start, end), context);
+  await handle({uid:'parent'});
+  assert.equal(maintenanceLogout.hidden, false);
+  await handle(null);
+  assert.equal(maintenanceLogout.hidden, true);
 });

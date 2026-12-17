@@ -5,3 +5,6 @@
 .dashboard-page :focus-visible{outline:3px solid var(--layers-accent);outline-offset:4px}.dashboard-page .site-return{display:block;text-align:center;color:var(--text-muted);text-decoration:none;font-size:.875rem;padding:12px;margin-top:12px}.dashboard-page .site-return:hover{text-decoration:underline}
 .dashboard-page .site-return a{color:var(--layers-accent)}.dashboard-page .auth-box .input{border:1px solid #728995}
 @media(prefers-reduced-motion:reduce){.dashboard-page *,.dashboard-page *::before,.dashboard-page *::after{animation:none!important;transition:none!important}}
+#screenAuth [hidden] { display:none !important; }
+#guardMaintenance { text-align:center; line-height:1.6; }
+#guardMaintenance .btn { margin-top:16px; }

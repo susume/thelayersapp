@@ -33,18 +33,18 @@ def refresh_dashboard():
             access,overview=labels[match[2]]
             return match[0]+"\n        site_access: '"+access+"',\n        site_overview: '"+overview+"',"
         text=re.sub(r"(license_get:\s*)'(Contact for access|利用について問い合わせ|联系获取使用权限|Liên hệ để sử dụng)',",add_labels,text)
-    beta_labels = {
-        'Contact for access': 'Join the closed beta',
-        'Contact the team for current access': 'Join the free closed beta',
-        '利用について問い合わせ': 'ベータに参加',
-        '現在の利用についてチームに問い合わせ': '無料のクローズドベータに参加',
-        '联系获取使用权限': '参加封闭测试',
-        '联系团队获取当前使用权限': '参加免费封闭测试',
-        'Liên hệ để sử dụng': 'Tham gia beta kín',
-        'Liên hệ nhóm để được truy cập hiện tại': 'Tham gia beta kín miễn phí',
-        'Current access is arranged through the Layers team.': 'Join the free closed beta in exchange for honest feedback and testimonials.',
+    access_labels = {
+        'Join the closed beta': 'Contact support',
+        'Join the free closed beta': 'New enrollments paused · Contact support',
+        'ベータに参加': 'お問い合わせ',
+        '無料のクローズドベータに参加': '新規登録休止中 · お問い合わせ',
+        '参加封闭测试': '联系支持',
+        '参加免费封闭测试': '暂停新用户注册 · 联系支持',
+        'Tham gia beta kín': 'Liên hệ hỗ trợ',
+        'Tham gia beta kín miễn phí': 'Tạm ngừng đăng ký mới · Liên hệ',
+        'Join the free closed beta in exchange for honest feedback and testimonials.': 'New enrollments are paused.',
     }
-    for before, after in beta_labels.items():
+    for before, after in sorted(access_labels.items(), key=lambda item: -len(item[0])):
         text = text.replace(before, after)
     path.write_text(text,encoding='utf-8')
 
@@ -77,7 +77,7 @@ def refresh_articles():
             if filename=='whats-new-v38-mac.html':
                 content=re.sub(r'\$(?:29|49|59)(?:\s*(?:one-time|once))?','legacy offer',content)
             saved.write_text(content,encoding='utf-8')
-        content=notice('This article reflects its original publication date. For the current lineup, Windows and Android are the active app platforms; Mac apps and Layers Talk are discontinued. Layers is now running a free closed beta in exchange for honest feedback and testimonials. Email contact@thelayersapp.com to express interest. See the current product pages for features and setup requirements.')+saved.read_text(encoding='utf-8')
+        content=notice('Archive · This story reflects the products available when it was written. See the product pages for current features.')+saved.read_text(encoding='utf-8').replace('Join the closed beta','Contact us')
         content+= '<div style="height:32px"></div>'+cta()
         # Shell is nested under blog; adjust the current access CTA rather than article links.
         content=content.replace('href="contact.html?topic=access"','href="../contact.html?topic=access"')
@@ -92,7 +92,7 @@ CLOSED BETA
 Layers is running a closed beta and inviting people to trial the apps free of charge in return for honest feedback and testimonials about their experience. Direct interested visitors to contact@thelayersapp.com or https://www.thelayersapp.com/contact.html?topic=access . Do not promise admission, a public launch date or future pricing. Do not quote prices, offer checkout, invent store listings or claim a public release. Existing licence keys can still be used where the app or dashboard asks for them. Do not request full payment details, passwords or parent PINs.
 
 CURRENT PRODUCT FAMILY
-Guard Family consists of a browser parent dashboard at https://www.thelayersapp.com/dashboard.html , the Android parent Controller, Guard Desktop on the child's Windows 10/11 PC, and Guard Mobile on the child's Android phone/tablet. Parents pair each child app using its current expiring code. The dashboard and Controller have Today, Trends and Controls, device status, app/time summaries, schedules, website/app lists, per-app limits, requests and alerts. Parent controls act on the selected paired device; do not promise every device is controlled by a single click.
+Guard Family consists of a browser parent dashboard at https://www.thelayersapp.com/dashboard.html , the Android parent Controller, Guard Desktop on the child's Windows 10/11 PC, and Guard Mobile on the child's Android phone/tablet. Guard sync, device pairing, online rooms and classroom commands are paused. Do not advise retrying or relying on remote controls. The following features describe normal operation only. The browser groups devices by child and collects requests in the inbox. Shared time needs an open dashboard and fresh Windows and Android reports. Concurrent usage counts twice. Offline devices may exceed the limit. Chrome can manually import reviewed blocked domains. Repeat after changes. No background sync or Chrome time pooling. Do not encourage pairing. The dashboard and Controller have Today, Trends and Controls, device status, app/time summaries, schedules, website/app lists, per-app limits, requests and alerts. Parent controls act on the selected paired device; do not promise every device is controlled by a single click.
 
 Windows protection requires parent/administrator setup for full website/firewall capability. Standard child sessions can report reduced protection. Android needs the relevant VPN, accessibility, usage, overlay and other setup permissions. Background/battery restrictions and lost permissions can limit protection. Online or paired does not necessarily mean fully protected. Local saved rules can continue while an app is running; new remote commands need a connection. Content alerts are best-effort and can miss content or flag it incorrectly. Do not promise impossible-to-bypass protection, location tracking, reading all messages, or full browser history.
 
@@ -143,7 +143,7 @@ Existing licence keys remain supported where the product asks for them.
 ## Guard Family
 Parent controls: web dashboard in a compatible browser, or Android Guard Controller.
 Child apps: Guard Desktop on Windows 10/11; Guard Mobile on Android.
-Pair each device with the parent account using its current pairing code.
+Guard sync, device pairing, online rooms and classroom commands are paused. Do not advise retrying or relying on remote controls. The following features describe normal operation only. The browser groups devices by child and collects requests in the inbox. Shared time needs an open dashboard and fresh Windows and Android reports. Concurrent usage counts twice. Offline devices may exceed the limit. Chrome can manually import reviewed blocked domains. Repeat after changes. No background sync or Chrome time pooling.
 Features: time limits, per-app limits, schedules/bedtime, app/site lists, device locks,
 internet pause, usage/status reporting, child requests, and best-effort content alerts.
 Protection depends on permissions and running services; online is not proof of protection.

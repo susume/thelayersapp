@@ -117,7 +117,7 @@ function TeacherDemo() {
   function end() {if(stroke.current){const finished=stroke.current;setStrokes(s=>[...s,finished]);stroke.current=null;setCurrent(null);}}
   function annotation(s,i) {return <polyline key={i} points={s.points.map(p=>p.join(',')).join(' ')} fill="none" stroke={s.color} strokeWidth={s.pen==='highlight'?28:5} opacity={s.pen==='highlight'?.4:1} strokeLinecap="round" strokeLinejoin="round"/>;}
   return <div className="teacher-demo" ref={root} onKeyDown={e=>{if(e.key==='Escape'){if(more){setMore(false);menuButton.current?.focus();}else if(draw){setDraw(false);setCurrent(null);stroke.current=null;}else if(tool)closeTool();}if(draw&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();setStrokes(s=>s.slice(0,-1));}}}>
-    <div className="td-intro"><div><span className="eyebrow">Interactive Windows preview</span><h2>Your lesson. Your tools. All together.</h2><p>Click the toolbar and try it for yourself. Sample data only; no microphone or account needed.</p></div><button className="td-reset" onClick={reset}><Icon name="undo"/>Reset preview</button></div>
+    <div className="td-intro"><div><h2>Teacher toolbar</h2><p>Sample lesson · Simulated captions and classroom</p></div><button className="td-reset" onClick={reset}><Icon name="undo"/>Reset preview</button></div>
     <div className="td-shortcuts" aria-label="Preview activities"><span>Try a classroom moment</span><button onClick={()=>{setCaption(true);setPhrase(p=>(p+1)%captions.length);}}>Translate a sentence</button><button onClick={()=>setTool('picker')}>Pick a student</button><button onClick={()=>setTool('classroom')}>Connect a classroom</button><button onClick={()=>{setDraw(true);setTool(null);}}>Annotate the slide</button></div>
     <div className={`td-desktop ${draw?'td-drawing':''}`}>
       <div className="td-desktop-bar"><span><Icon name="layers"/>Science lesson.pptx</span><span>Windows app preview</span></div>
@@ -134,7 +134,7 @@ function TeacherDemo() {
       </div>
     </div>
     {draw&&<div className="td-draw-hint"><span>Draw directly on the slide. Esc exits drawing; Ctrl/Cmd+Z undoes a stroke.</span><button onClick={()=>setStrokes(s=>[...s,{pen:'highlight',color,points:[[110,120],[850,120]]}])}>Add a sample highlight</button></div>}
-    <p className="td-footer-note">A preview of the current Windows toolbar. Captions, lookups and classroom connections are simulated here. <a href="contact.html?topic=teacher">Join the free closed beta</a> to try the application.</p><span className="td-sr" role="status">{announcement}</span>
+    <span className="td-sr" role="status">{announcement}</span>
   </div>;
 }
 

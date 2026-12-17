@@ -88,3 +88,29 @@ test('mobile navigation toggles its accessible state and closes on Escape', () =
   assert.equal(attrs['aria-expanded'], 'false');
   assert.equal(menu.focused, true);
 });
+
+test('shared time example counts both devices and stops at zero', () => {
+  const sliders = [25, 15].map(value => ({
+    valueAsNumber: value, hidden: true,
+    parentElement: { querySelector: () => ({}) },
+    addEventListener(type, fn) { this[type] = fn; },
+  }));
+  const output = {};
+  const pool = { querySelectorAll: () => sliders, querySelector: () => output };
+  vm.runInNewContext(script, { document: { querySelector: key => key === '.pool' ? pool : null } });
+  assert.equal(output.textContent, '50 min');
+  assert.ok(sliders.every(slider => !slider.hidden));
+  sliders[1].valueAsNumber = 45;
+  sliders[1].input();
+  assert.equal(output.textContent, '20 min');
+  sliders[0].valueAsNumber = 80;
+  sliders[0].input();
+  assert.equal(output.textContent, '0 min');
+});
+
+test('product links precede the full Guard walkthrough in each language', () => {
+  for (const lang of ['', 'ja', 'vi', 'zh']) {
+    const page = fs.readFileSync(path.join(root, lang, 'index.html'), 'utf8');
+    assert.match(page, /id="apps".*teacher\.html.*guard\.html.*data-guard-demo="full"/s);
+  }
+});

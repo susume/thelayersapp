@@ -45,3 +45,23 @@ if (form) {
     link.focus();
   });
 }
+
+// Local example only. Each device consumes minutes from the same daily allowance.
+const pool = document.querySelector('.pool');
+if (pool) {
+  const sliders = Array.from(pool.querySelectorAll('input'));
+  const remaining = pool.querySelector('output');
+  function updateAllowance() {
+    let used = 0;
+    for (const slider of sliders) {
+      slider.parentElement.querySelector('b').textContent = slider.value;
+      used += slider.valueAsNumber;
+    }
+    remaining.textContent = Math.max(0, 90 - used) + ' min';
+  }
+  for (const slider of sliders) {
+    slider.hidden = false;
+    slider.addEventListener('input', updateAllowance);
+  }
+  updateAllowance();
+}

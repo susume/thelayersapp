@@ -1,7 +1,21 @@
 # Layers public website
 
+Guard pairing is paused in the public dashboard. For a local test, run
+`python tools/build_staging.py ../guard-demo --emulator` with a fresh output path
+outside this site. Keep the resulting dashboard off public hosting. The sibling
+`layers/services/guard-sync/STAGING.md` describes the emulator setup, Windows
+transport, Android profiles and test sequence. No legacy device records are imported.
+
 Static product pages and the Firebase-powered Guard parent dashboard, hosted
 under the existing `www.thelayersapp.com` domain.
+
+## December 2026 product status
+
+On December 17 the shared database was locked for Guard device paths and Classroom rooms. Keep guardPaused enabled until authenticated pairing and the replacement database are verified. The descriptions below cover normal operation.
+Keep support and beta enquiries available. The dashboard groups devices by
+child, handles requests and coordinates shared time while open. Chrome imports
+reviewed domains manually. Background sync and remote policy remain disabled.
+The October audit below is historical where it differs from that handoff.
 
 ## Start here: current product scope
 

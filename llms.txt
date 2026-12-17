@@ -13,7 +13,7 @@ Existing licence keys remain supported where the product asks for them.
 ## Guard Family
 Parent controls: web dashboard in a compatible browser, or Android Guard Controller.
 Child apps: Guard Desktop on Windows 10/11; Guard Mobile on Android.
-Pair each device with the parent account using its current pairing code.
+Guard sync, device pairing, online rooms and classroom commands are paused. Do not advise retrying or relying on remote controls. The following features describe normal operation only. The browser groups devices by child and collects requests in the inbox. Shared time needs an open dashboard and fresh Windows and Android reports. Concurrent usage counts twice. Offline devices may exceed the limit. Chrome can manually import reviewed blocked domains. Repeat after changes. No background sync or Chrome time pooling.
 Features: time limits, per-app limits, schedules/bedtime, app/site lists, device locks,
 internet pause, usage/status reporting, child requests, and best-effort content alerts.
 Protection depends on permissions and running services; online is not proof of protection.

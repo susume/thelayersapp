@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 640" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#fffdf6"/><stop offset="1" stop-color="#f8eed3"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ffc464"/><stop offset="1" stop-color="#ffdc95"/>
+    </linearGradient>
+    <path id="pine" d="M0 0l-9 29 4-2-10 25 7-3-12 27h40L8 49l7 3L5 27l4 2z"/>
+    <g id="grove"><use href="#pine"/><use href="#pine" transform="translate(18 20) scale(.8)"/><use href="#pine" transform="translate(-21 34) scale(.67)"/></g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1440v640H0z"/>
+  <circle cx="1130" cy="228" r="183" fill="url(#sun)"/>
+  <path fill="#dfe5c8" d="M0 480Q220 548 420 476T780 330L907 240Q1000 205 1160 266T1440 132V640H0"/>
+  <path fill="#b7d4bc" d="M0 537C330 619 454 451 637 438S904 289 1090 338 1350 213 1440 232V640H0"/>
+  <path fill="#78af98" d="M0 570C240 549 375 614 592 518S836 355 1111 414Q1250 440 1440 323V640H0"/>
+  <g fill="#417f70"><use href="#grove" x="1410" y="320"/><use href="#grove" x="1366" y="350"/><use href="#grove" x="645" y="474"/>
+  <path d="M0 535C232 562 325 653 650 524S1071 507 1230 433L1440 381V640H0"/></g>
+  <g fill="#17594e"><use href="#grove" x="36" y="470"/><use href="#grove" x="92" y="521"/><use href="#grove" x="1400" y="394"/>
+  <path d="M0 512Q270 631 536 590T1000 564Q1200 590 1440 420V640H0"/></g>
+  <path fill="none" stroke="#28584f" stroke-width="3" stroke-linecap="round" d="M798 86q12-3 20 7 4-12 17-15m-85 48q8-2 14 4 3-8 11-10m90-63q6-1 11 4 2-7 9-9"/>
+</svg>

@@ -1877,7 +1877,7 @@
       .next-event-card { margin-bottom: var(--sp-md); }
     }
   </style>
-  <meta name="description" content="Parent dashboard for paired Layers Guard Windows and Android child devices. Join the free closed beta in exchange for honest feedback and testimonials.">
+  <meta name="description" content="Parent dashboard for paired Layers Guard Windows and Android child devices. Device sync and pairing are temporarily paused.">
   <meta name="robots" content="noindex,follow">
   <meta name="theme-color" content="#142c38">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -1895,6 +1895,12 @@
         <div class="auth-logo-icon"></div>
       </div>
       <h1 data-i18n="auth_title">Layers Guard</h1>
+      <div id="guardMaintenance" role="status">
+        <p data-i18n="maintenance">Device sync and pairing are paused. Check controls on the device. Remote changes and requests are unavailable.</p>
+        <a class="site-return" href="guard-pro.html#demo">Guard Family demo</a>
+        <button type="button" id="maintenanceLogout" class="btn btn-outline" data-i18n="settings_logout" hidden>Log out</button>
+      </div>
+      <div id="guardSignIn" hidden>
       <div class="auth-tabs">
         <button class="active" data-auth-tab="login" data-i18n="auth_login">Log in</button>
         <button data-auth-tab="signup" data-i18n="auth_signup">Sign up</button>
@@ -1930,7 +1936,8 @@
         <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;margin-top:var(--sp-sm)" data-i18n="auth_signup">Sign up</button>
         <div id="signupError" class="auth-error"></div>
       </form>
-      <p class="site-return"><a href="contact.html?topic=guard" data-i18n="site_access">Join the free closed beta</a></p>
+      </div>
+      <p class="site-return"><a href="contact.html?topic=guard" data-i18n="site_access">New enrollments paused · Contact support</a></p>
       <a class="site-return" href="index.html" data-i18n="site_overview">Layers product overview</a>
     </div>
   </section>
@@ -1953,7 +1960,7 @@
         <div id="licenseError" class="auth-error"></div>
       </form>
       <p style="margin-top:var(--sp-lg);font-size:0.8125rem;color:var(--text-muted)">
-        <a href="contact.html?topic=guard" style="color:var(--accent);text-decoration:none" data-i18n="license_get">Join the closed beta</a>
+        <a href="contact.html?topic=guard" style="color:var(--accent);text-decoration:none" data-i18n="license_get">Contact support</a>
       </p>
     </div>
   </section>
@@ -3240,8 +3247,9 @@
         license_placeholder:          'XXXX-XXXX-XXXX',
         license_activate:             'Activate',
         license_error:                'Invalid license key.',
-        license_get:                  'Join the closed beta',
-        site_access: 'Join the free closed beta',
+        license_get:                  'Contact support',
+        maintenance: 'Device sync and pairing are paused. Check controls on the device. Remote changes and requests are unavailable.',
+        site_access: 'New enrollments paused · Contact support',
         site_overview: 'Layers product overview',
 
         // ── Web-dashboard-specific: Setup ──
@@ -3523,8 +3531,9 @@
         license_placeholder:           'XXXX-XXXX-XXXX',
         license_activate:              '有効化',
         license_error:                 'ライセンスキーが無効です。',
-        license_get:                   'ベータに参加',
-        site_access: '無料のクローズドベータに参加',
+        license_get:                   'お問い合わせ',
+        maintenance: '同期とペアリングは休止中です。遠隔操作とリクエストは利用できません。端末で設定をご確認ください。',
+        site_access: '新規登録休止中 · お問い合わせ',
         site_overview: 'Layers 製品のご案内',
         // ── Web-dashboard-specific: Setup ──
         setup_web_title:               'デバイスをペアリング',
@@ -3802,8 +3811,9 @@
         license_placeholder:           'XXXX-XXXX-XXXX',
         license_activate:              '激活',
         license_error:                 '许可证密钥无效。',
-        license_get:                   '参加封闭测试',
-        site_access: '参加免费封闭测试',
+        license_get:                   '联系支持',
+        maintenance: '同步和配对已暂停。远程控制和请求暂不可用，请在设备上检查设置。',
+        site_access: '暂停新用户注册 · 联系支持',
         site_overview: 'Layers 产品概览',
         // ── Web-dashboard-specific: Setup ──
         setup_web_title:               '配对设备',
@@ -4082,8 +4092,9 @@
         license_placeholder:           'XXXX-XXXX-XXXX',
         license_activate:              'Kích hoạt',
         license_error:                 'Mã bản quyền không hợp lệ.',
-        license_get:                   'Tham gia beta kín',
-        site_access: 'Tham gia beta kín miễn phí',
+        license_get:                   'Liên hệ hỗ trợ',
+        maintenance: 'Tạm dừng đồng bộ và ghép nối. Hãy kiểm tra trên thiết bị. Điều khiển từ xa và yêu cầu hiện không khả dụng.',
+        site_access: 'Tạm ngừng đăng ký mới · Liên hệ',
         site_overview: 'Tổng quan sản phẩm Layers',
         // ── Web-dashboard-specific: Setup ──
         setup_web_title:               'Ghép nối thiết bị',
@@ -5367,7 +5378,20 @@
     // ============================================================
     // INIT — Firebase auth state listener
     // ============================================================
+    // The shared database denies device access. Keep existing sessions
+    // sign-out capable without starting legacy pairing or device listeners.
+    const guardPaused = true; // Keep paused until authenticated pairing is ready.
+    const maintenanceLogout = document.getElementById('maintenanceLogout');
+    document.getElementById('guardMaintenance').hidden = !guardPaused;
+    document.getElementById('guardSignIn').hidden = guardPaused;
+    maintenanceLogout.addEventListener('click', () => signOut(auth));
+
     onAuthStateChanged(auth, async (user) => {
+      if (guardPaused) {
+        maintenanceLogout.hidden = !user;
+        showScreen('screenAuth');
+        return;
+      }
       // Re-enable any auth buttons that might be in loading state
       document.querySelectorAll('.auth-box button[type="submit"]').forEach(btn => {
         btn.disabled = false;
