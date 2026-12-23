@@ -8,3 +8,95 @@
 #screenAuth [hidden] { display:none !important; }
 #guardMaintenance { text-align:center; line-height:1.6; }
 #guardMaintenance .btn { margin-top:16px; }
+
+/* Guard family · River valley */
+@font-face {
+  font-family: 'DM Sans';
+  src: url('dm-sans.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+:root {
+  --layers-bg:#f8f8f1; --layers-navy:#123b34; --layers-ink:#123b34;
+  --layers-muted:#526d64; --layers-accent:#086951; --layers-soft:#dcf1e5;
+  --layers-border:#dee5dc; --layers-font:'DM Sans',system-ui,sans-serif;
+  --surface:#eff3eb; --accent-dim:#a3cbb0; --text-dim:#526d64;
+  --layers-shadow:0 4px 18px #123b3406;
+}
+.dashboard-page { background:var(--bg); color:var(--text) }
+.dashboard-page .sidebar { background:#123b34 }
+.dashboard-page .sidebar-nav-item { color:#f6fff9; border-radius:13px; min-height:46px }
+.dashboard-page .sidebar-nav-item.active,.dashboard-page .sidebar-nav-item:hover { background:#29594d; color:#fbe8a4 }
+.dashboard-page .sidebar-label { color:#b3d0c3 }
+.dashboard-page .btn,.dashboard-page .input { border-radius:14px; font-family:inherit }
+.dashboard-page .btn-primary,.dashboard-page .tab-bar button.active { background:#086951; color:white }
+.dashboard-page .tab-bar { background:#e9efe6; border-radius:16px; padding:5px }
+.dashboard-page .tab-bar button { border-radius:12px; min-height:42px }
+.dashboard-page h1,.dashboard-page h2,.dashboard-page h3 { letter-spacing:-.035em; font-family:var(--layers-font); font-weight:800 }
+.dashboard-page .card,.dashboard-page .confirm-box { border:1px solid #dee5dc; border-radius:21px; box-shadow:none }
+.day-overview > div { min-width:0 }
+.day-secondary .grid-2col { display:flex; flex-direction:column; gap:16px; margin-bottom:16px }
+.dashboard-page .hero-card {
+  display:flex; flex-direction:column; align-items:stretch; padding:0;
+  background:white; border:1px solid #dee5dc; border-radius:24px;
+  color:#123b34; overflow:hidden; gap:0; box-shadow:none;
+}
+.dashboard-page .hero-card::before,.hero-card .hero-info-section h2,.hero-card .sub,
+.hero-card .progress-ring svg,.hero-card #heroTime { display:none }
+.allowance-scene {
+  background:#fbe8a4 url('guard-valley.svg') center bottom/100% auto no-repeat;
+  aspect-ratio:2.2; box-sizing:border-box; padding:5%; container-type:inline-size;
+  font-weight:800; text-transform:uppercase; letter-spacing:.06em; font-size:12px;
+}
+.allowance-scene strong {
+  display:block; text-transform:none; font-size:clamp(27px,11cqw,76px);
+  line-height:1.12; letter-spacing:-.05em; overflow-wrap:anywhere; max-width:70%;
+}
+.allowance-track { height:10px; background:#e5e9de; border-radius:6px; margin:23px 24px 0; overflow:hidden }
+#allowanceFill { height:100%; width:0; background:#086951; border-radius:6px }
+.hero-card .hero-ring-section,.hero-card .progress-ring,.hero-card .hero-ring-time {
+  display:block; position:static; transform:none; width:auto; height:auto; text-align:right;
+}
+.hero-card .hero-ring-time .small { display:block; font-size:14px; margin:6px 24px 0; color:#526d64 }
+.hero-card .hero-info-section { padding:0 24px 21px; width:auto }
+.hero-card .hero-stats { margin:0; gap:12px; justify-content:space-between; flex-wrap:wrap }
+.hero-card .hero-stats .stat-value { font-size:20px; color:#123b34; font-weight:800 }
+.hero-card .hero-stats .stat-label { color:#526d64 }
+@media(min-width:1120px) {
+  .day-overview { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr); gap:22px; align-items:start }
+  .day-primary .quick-actions { flex-wrap:wrap }
+}
+@media(min-width:840px) {
+  .dashboard-page .auth-box {
+    position:relative; margin-left:350px; border-radius:0 24px 24px 0;
+    min-height:410px; padding:44px 38px; text-align:left;
+  }
+  .dashboard-page .auth-box::before {
+    content:"Layers Guard"; position:absolute; right:100%; top:-1px; bottom:-1px;
+    background:#123b34 url('guard-valley.svg') center bottom/100% auto no-repeat;
+    color:white; font:bold 32px var(--layers-font); letter-spacing:-.05em;
+    border-radius:24px 0 0 24px; width:350px; padding:44px 32px; box-sizing:border-box;
+  }
+}
+@media(max-width:839px) {
+  .dashboard-page .auth-box { padding:24px; border-radius:24px; overflow:hidden }
+  .dashboard-page .auth-box::before { content:""; display:block; margin:-24px -24px 24px; aspect-ratio:3; background:url('guard-valley.svg') center/cover }
+}
+
+/* One navigation surface per breakpoint. The mobile bar retains its More menu. */
+@media(min-width:769px) {
+  #tabBar { display:none }
+  .dashboard-page .sidebar-logo .logo-text { font-size:21px; letter-spacing:-.045em; font-weight:800 }
+  .dashboard-page .sidebar-logo { margin-bottom:24px }
+  .dashboard-page .sidebar-nav-item { font-size:16px; font-weight:650; margin-bottom:4px }
+  .dashboard-page .sidebar-nav-item.active .nav-icon { color:#fbe8a4 }
+  .dashboard-page .sidebar .sidebar-section { flex-shrink:0 }
+  .dashboard-page .header-bar h1 { font-size:clamp(30px,3vw,38px) }
+}
+.dashboard-page .request-amounts { display:flex; gap:8px; flex-wrap:wrap }
+.dashboard-page .request-amount-label { width:100% }
+.dashboard-page .request-amount-button { display:flex; flex:1 1 78px; flex-direction:column; gap:4px; align-items:center; padding:10px 6px; white-space:normal }
+.dashboard-page .request-amount-button.requested { background:#dcf1e5; border-color:#086951; color:#123b34 }
+.dashboard-page .grant-preview { font-size:11px; font-weight:500 }
+.dashboard-page .request-message { background:#fef1c4; color:#123b34; padding:14px; border:0; border-radius:14px }

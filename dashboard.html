@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -2049,16 +2049,23 @@
     <aside class="sidebar">
       <div class="sidebar-logo">
         <div class="logo-icon"></div>
-        <span class="logo-text">Guard</span>
-      </div>
-
-      <div class="sidebar-section">
-        <div class="sidebar-label" data-i18n="nav_devices">Devices</div>
-        <div id="deviceList"></div>
+        <span class="logo-text">Layers Guard</span>
       </div>
 
       <div class="sidebar-section">
         <div class="sidebar-label" data-i18n="nav_general">General</div>
+        <button type="button" class="sidebar-nav-item active" data-tab="today">
+          <span class="nav-icon"><i data-lucide="house"></i></span>
+          <span data-i18n="tab_today">Today</span>
+        </button>
+        <button type="button" class="sidebar-nav-item" data-tab="trends">
+          <span class="nav-icon"><i data-lucide="chart-no-axes-column"></i></span>
+          <span data-i18n="tab_trends">Trends</span>
+        </button>
+        <button type="button" class="sidebar-nav-item" data-tab="controls">
+          <span class="nav-icon"><i data-lucide="shield-check"></i></span>
+          <span data-i18n="tab_controls">Controls</span>
+        </button>
         <button id="familyNavBtn" class="sidebar-nav-item" title="Family" data-i18n="tab_family" data-i18n-attr="title" data-tab="family" aria-label="Open family view">
           <span class="nav-icon"><i data-lucide="users"></i></span>
           <span data-i18n="tab_family">Family</span>
@@ -2077,6 +2084,11 @@
           <span class="nav-icon"><i data-lucide="settings"></i></span>
           <span data-i18n="settings_title">Settings</span>
         </button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label" data-i18n="nav_devices">Devices</div>
+        <div id="deviceList"></div>
       </div>
 
       <div class="sidebar-spacer"></div>
@@ -2148,8 +2160,14 @@
           <p id="digestBody" style="font-size:0.875rem;margin-top:var(--sp-sm)"></p>
         </div>
 
-        <!-- Hero card with arc gauge -->
+        <div class="day-overview">
+        <div class="day-primary">
         <div class="hero-card">
+          <div class="allowance-scene">
+            <span data-i18n="hero_stat_left">Remaining</span>
+            <strong id="allowanceRemaining">—</strong>
+          </div>
+          <div class="allowance-track" aria-hidden="true"><div id="allowanceFill"></div></div>
           <div class="hero-ring-section">
             <div class="progress-ring">
               <svg viewBox="0 0 160 160">
@@ -2241,7 +2259,8 @@
           </div>
         </div>
 
-        <!-- Pending requests + Active apps -->
+        </div>
+        <div class="day-secondary">
         <div class="grid-2col">
           <div class="card" id="pendingRequestsCard">
             <div class="card-header">
@@ -2275,6 +2294,8 @@
           </div>
         </div>
 
+        </div>
+        </div>
         <!-- Activity log -->
         <div class="card" id="activityLogCard">
           <div class="card-header">
@@ -6333,6 +6354,11 @@
       const enabled = limitMins !== null;
       const pct = !enabled ? 0 : limitMins === 0 ? 1 : Math.min(currentUsedMins / limitMins, 1);
       arc.style.strokeDashoffset = circumference * (1 - pct);
+      const scene = document.getElementById('allowanceRemaining');
+      const left = formatMins(Math.max(0, limitMins - currentUsedMins));
+      scene.textContent = !_scheduleLoaded ? T('status_checking')
+        : enabled ? left : document.getElementById('heroLimit').textContent;
+      document.getElementById('allowanceFill').style.width = (_scheduleLoaded ? pct * 100 : 0) + '%';
       arc.classList.toggle('over', enabled && currentUsedMins >= limitMins);
     }
 
@@ -6501,11 +6527,16 @@
           ? '<div class="request-amounts"><span class="request-amount-label">' + escapeHtml(T('approval_give')) + '</span>'
             + [15, 30, 60].map(minutes => {
               const requested = minutes === requestedMinutes;
+              // A shared cap or an unreported allowance cannot be projected from this device alone.
+              const limit = _scheduleLoaded && !currentSchedule.shared_time
+                ? deviceAllowance(currentSchedule, _latestStatus) : null;
+              const effect = limit === null ? '' : formatMins(limit) + ' + ' + formatMins(minutes);
               return '<button type="button" class="btn btn-outline btn-sm request-amount-button' + (requested ? ' requested' : '') + '"'
                 + (isDisabled ? ' disabled aria-disabled="true"' : '')
-                + ' aria-label="' + escapeAttr(T('approval_give') + ' ' + T('approval_amount', { n: minutes }) + ' ' + childName + (requested ? ', ' + T('approval_requested_badge') : '')) + '"'
+                + ' aria-label="' + escapeAttr(T('approval_give') + ' ' + fillTemplate(T('approval_amount'), { n: minutes }) + ' ' + childName + (requested ? ', ' + T('approval_requested_badge') : '')) + '"'
                 + ' onclick="approveRequest(\'' + escapeInlineArgument(key) + '\',\'extend_time\',\'' + minutes + '\')">'
-                + '<span>' + escapeHtml(T('approval_amount', { n: minutes })) + '</span>'
+                + '<span>' + escapeHtml(fillTemplate(T('approval_amount'), { n: minutes })) + '</span>'
+                + (effect ? '<small class="grant-preview">' + escapeHtml(effect) + '</small>' : '')
                 + (requested ? '<span class="requested-badge">' + escapeHtml(T('approval_requested_badge')) + '</span>' : '')
                 + '</button>';
             }).join('')
@@ -6516,9 +6547,9 @@
           : '<button type="button" class="btn btn-primary btn-sm"' + (isDisabled ? ' disabled aria-disabled="true"' : '') + ' aria-label="' + escapeAttr(T('approval_approve') + ' ' + childName) + '" onclick="approveRequest(\'' + escapeInlineArgument(key) + '\',\'' + escapeInlineArgument(req.type) + '\',\'' + escapeInlineArgument(requestActionValueFor(req)) + '\')">' + escapeHtml(T('approval_approve')) + '</button>'
             + '<button type="button" class="btn btn-outline btn-sm"' + (isDisabled ? ' disabled aria-disabled="true"' : '') + ' aria-label="' + escapeAttr(T('approval_deny') + ' ' + childName) + '" onclick="denyRequest(\'' + escapeInlineArgument(key) + '\')">' + escapeHtml(T('approval_deny')) + '</button>';
         return '<div class="request-card" data-resolving="' + (isBusy ? 'true' : 'false') + '" data-resolved="' + (isResolved ? 'true' : 'false') + '">'
-          + '<div class="request-header"><span class="request-icon"><i data-lucide="' + (req.type === 'extend_time' ? 'clock-3' : req.type === 'unblock_site' ? 'globe-2' : 'app-window') + '" aria-hidden="true"></i></span><div class="request-header-copy"><div class="request-type">' + escapeHtml(title) + '</div><div class="request-time">' + escapeHtml(requestTime ? timeAgo(requestTime) : '') + '</div></div></div>'
+          + '<div class="request-header"><span class="request-icon"><i data-lucide="' + (req.type === 'extend_time' ? 'clock-3' : req.type === 'unblock_site' ? 'globe-2' : 'app-window') + '" aria-hidden="true"></i></span><div class="request-header-copy"><div class="request-type">' + escapeHtml(title) + '</div><div class="request-time">' + escapeHtml([getDeviceLabel(_deviceInfoCache[currentDeviceId], currentDeviceId), requestTime ? timeAgo(requestTime) : ''].filter(Boolean).join(' · ')) + '</div></div></div>'
           + (message ? '<blockquote class="request-message">“' + escapeHtml(message) + '”</blockquote>' : '')
-          + (req.type === 'extend_time' ? '<div class="request-requested">' + escapeHtml(T('approval_requested_amount', { n: requestedMinutes })) + '</div>' : '<div class="request-detail">' + escapeHtml(target) + '</div>')
+          + (req.type === 'extend_time' ? '<div class="request-requested">' + escapeHtml(fillTemplate(T('approval_requested_amount'), { n: requestedMinutes })) + '</div>' : '<div class="request-detail">' + escapeHtml(target) + '</div>')
           + amountButtons
           + requestFeedbackMarkup(feedback, key)
           + progressMarkup
@@ -8459,6 +8490,8 @@
       document.getElementById('heroLimit').textContent = '—';
       document.getElementById('heroUsed').textContent = '—';
       document.getElementById('heroLeft').textContent = '—';
+      document.getElementById('allowanceRemaining').textContent = '—';
+      document.getElementById('allowanceFill').style.width = '0%';
       document.getElementById('heroApps').textContent = '—';
       document.getElementById('statusText').textContent = T('status_checking');
       document.getElementById('protectionStatus').textContent = T('protection_checking');

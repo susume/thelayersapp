@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="300" viewBox="0 0 660 300">
+<path fill="#FBE8A4" d="M0 0H660V300H0z"/>
+<circle cx="521" cy="91" r="71" fill="#DC5234"/>
+<path fill="#123B34" d="M381 53q11-5 20 4 12-12 24-6-14-1-24 13-9-10-20-11M598 37q9-3 15 4 7-8 16-5-10 1-16 10-8-8-15-9"/>
+<path fill="#A3CBB0" d="M0 245C165 241 269 176 336 184S401 139 464 133 542 58 601 99L660 123V300H0Z"/>
+<path fill="#519C8C" d="M0 271Q171 261 274 227T442 177C508 204 536 116 615 144L660 160V300H0Z"/>
+<path fill="#205E50" d="M0 300Q205 281 270 276C393 265 444 210 499 219S603 147 660 180V300Z"/>
+<path fill="#FFF4CD" d="M515 179Q437 213 487 220C575 238 366 251 434 300H403C363 251 548 237 478 224Q431 211 515 179Z"/>
+<path fill="#103E35" d="M450 300Q606 251 660 240V300Z"/>
+<defs><path id="pine" d="M0 0l-16 43 10-4-17 29 20-9v14h6V59l20 9L6 39l10 4z"/></defs>
+<g fill="#123D36"><use href="#pine" transform="translate(574 150)"/><use href="#pine" transform="translate(614 181) scale(.7)"/><use href="#pine" transform="translate(535 201) scale(.67)"/><use href="#pine" transform="translate(356 233) scale(.65)"/></g>
+<g fill="#388371"><use href="#pine" transform="translate(554 88) scale(.5)"/><use href="#pine" transform="translate(590 97) scale(.37)"/></g>
+</svg>
