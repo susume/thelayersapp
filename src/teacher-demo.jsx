@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import {timerValue, pauseTimer, parseDuration, pickNumber, roomReducer, initialRoom} from './teacher-state.mjs';
 
 const shapes = {
+  online: <><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4z"/></>,
   layers: <><path d="m3 7 9-5 9 5-9 5z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/></>,
   caption: <><path d="M4 5h16v12H9l-5 4z"/><path d="M8 9h8M8 13h5"/></>,
   timer: <><circle cx="12" cy="13" r="8"/><path d="M9 2h6M12 5V2M12 9v5l3 2"/></>,
@@ -18,7 +19,7 @@ const shapes = {
   undo: <><path d="m8 4-5 5 5 5M3 9h10a7 7 0 0 1 0 14"/></>,
 };
 function Icon({name}) {return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{shapes[name]}</svg>;}
-const names = {timer:'Timer',picker:'Picker',classroom:'Classroom',dictionary:'Dictionary',noise:'Noise meter'};
+const names = {timer:'Timer',picker:'Picker',classroom:'Classroom',dictionary:'Dictionary',noise:'Noise meter',online:'Online Teaching'};
 const captions = [
   {en:'Plants use sunlight to make their own food.',Japanese:'植物は太陽の光を使って、自分で栄養を作ります。',Chinese:'植物利用阳光制造自己的养分。',Vietnamese:'Thực vật sử dụng ánh sáng mặt trời để tự tạo ra thức ăn.'},
   {en:'What do you notice about the leaves?',Japanese:'葉について、どんなことに気づきましたか？',Chinese:'关于叶子，你注意到了什么？',Vietnamese:'Bạn nhận thấy điều gì về những chiếc lá?'},
@@ -102,13 +103,54 @@ function Noise() {
 
 function Plant() {return <svg className="td-plant" viewBox="0 0 420 260" role="img" aria-label="Sunlight, water and carbon dioxide help a plant grow and release oxygen"><g fill="none" stroke="#a9c8b6" strokeWidth="2"><path d="M60 68h72M346 68h-56M68 210h75" strokeDasharray="4 5"/></g><circle cx="58" cy="60" r="24" fill="#edc467"/><g stroke="#edc467" strokeWidth="3"><path d="M58 24v-9M58 105v-9M22 60h-9M103 60h-9M33 35l-7-7M83 35l7-7"/></g><path d="M207 228V98" fill="none" stroke="#426b50" strokeWidth="7"/><path d="M207 162c-54 3-68-26-67-61 45 0 67 15 67 61Z" fill="#648e65"/><path d="M207 130c1-53 31-66 65-62 0 39-19 64-65 62Z" fill="#7b9f70"/><path d="M207 188c48-2 62-29 60-60-36 2-60 16-60 60Z" fill="#577d56"/><path d="M173 222h71l-12 31h-47Z" fill="#bc8e71"/><circle cx="350" cy="65" r="25" fill="#e3ece2"/><text x="350" y="71" textAnchor="middle" fill="#426b50" fontSize="18" fontWeight="700">CO₂</text><path d="M57 170c0 0-17 21-17 32a17 17 0 0 0 34 0c0-11-17-32-17-32" fill="#92b9d0"/><text x="14" y="133" fill="#5b665b" fontSize="13">Sunlight</text><text x="312" y="115" fill="#5b665b" fontSize="13">Carbon dioxide</text><text x="38" y="247" fill="#5b665b" fontSize="13">Water</text><text x="292" y="217" fill="#426b50" fontSize="14">Oxygen →</text></svg>;}
 
+function OnlineLesson() {
+  const [running,setRunning] = useState(false);
+  const [permission,setPermission] = useState(false);
+  const [sent,setSent] = useState(0);
+  const [reply,setReply] = useState(false);
+  useEffect(()=>{
+    if (!sent) return;
+    const id = setTimeout(()=>setSent(0),8000);
+    return ()=>clearTimeout(id);
+  },[sent]);
+  function toggle() {
+    if(running) {
+      setPermission(false);
+      setSent(0);
+      setReply(false);
+    }
+    setRunning(!running);
+  }
+  return <div className="td-call">
+    <div className="td-call-top"><span>{running?'Session on':'Sample lesson'}</span>English → 简体中文</div>
+    <label><input type="checkbox" disabled={running} checked={permission} onChange={e=>setPermission(e.target.checked)}/>Simulate student permission for F10</label>
+    <button className="td-session" onClick={toggle}>{running?'Stop online mode':'Start online mode'}</button>
+    <div className="td-feed" aria-live="polite">
+      <strong>Student view · OBS</strong>
+      {sent ? <><span>{captions[1].en}</span><span lang="zh-Hans">{captions[1].Chinese}</span></> :
+        <span>{running?'Try F9 below. The caption clears after 8 seconds.':'Start the sample lesson to send a caption.'}</span>}
+    </div>
+    <button disabled={!running} onClick={()=>setSent(n=>n+1)}><kbd>F9</kbd> Send sample caption</button>
+    <div className="td-feed td-private" aria-live="polite">
+      <strong>Teacher only · Mandarin → English</strong>
+      {reply ? <><span lang="zh-Hans">叶子都朝着窗户长。</span><span>The leaves are all growing towards the window.</span></> :
+        <span>{permission?'Try F10 to translate a student’s answer.':running?'Stop and enable permission to try F10.':'Enable permission before starting to try F10.'}</span>}
+    </div>
+    <button disabled={!running||!permission} onClick={()=>setReply(true)}><kbd>F10</kbd> Translate sample reply</button>
+    <small>Click the buttons to simulate the keys. No audio is captured or sent.</small>
+  </div>;
+}
+
 function TeacherDemo() {
   const [tool,setTool]=useState('timer'),[caption,setCaption]=useState(true),[phrase,setPhrase]=useState(0),[language,setLanguage]=useState('Japanese'),[more,setMore]=useState(false),[slide,setSlide]=useState(0),[draw,setDraw]=useState(false),[pen,setPen]=useState('pen'),[color,setColor]=useState('#ff4444'),[strokes,setStrokes]=useState([]),[current,setCurrent]=useState(null),[timer,setTimer]=useState(freshTimer()),[now,setNow]=useState(Date.now()),[announcement,setAnnouncement]=useState(''),[resetId,setResetId]=useState(0);
   const [room,dispatch]=useReducer(roomReducer,initialRoom);
   const root=useRef(null),menuButton=useRef(null), menuRef=useRef(null), stroke=useRef(null);
   useEffect(()=>{if(!timer.running)return;const id=setInterval(()=>{const n=Date.now();setNow(n);if(timer.mode==='countdown'&&timerValue(timer,n)===0){setTimer(t=>pauseTimer(t,n));setAnnouncement('Timer finished.');}},200);return()=>clearInterval(id);},[timer]);
   useEffect(()=>{if(!more)return;menuRef.current?.querySelector('button')?.focus({preventScroll:true});const close=e=>{if(!menuRef.current?.contains(e.target)&&!menuButton.current?.contains(e.target))setMore(false);};document.addEventListener('pointerdown',close);return()=>document.removeEventListener('pointerdown',close);},[more]);
-  function choose(next) {setTool(t=>t===next?null:next);setMore(false);}
+  useEffect(()=>{
+    if(tool==='online') root.current?.querySelector('.td-online')?.scrollIntoView({block:'nearest'});
+  },[tool]);
+  function choose(next) {if(next==='online')setDraw(false);setTool(t=>t===next?null:next);setMore(false);}
   function closeTool() {const closing=tool;setTool(null);(root.current?.querySelector(`[data-tool="${closing}"]`)||menuButton.current)?.focus({preventScroll:!window.matchMedia("(max-width:800px)").matches});}
   function reset() {setResetId(n=>n+1);setTimer(freshTimer());setNow(Date.now());setTool('timer');setCaption(true);setLanguage('Japanese');setPhrase(0);setSlide(0);setDraw(false);setPen('pen');setColor('#ff4444');setStrokes([]);setCurrent(null);stroke.current=null;setMore(false);dispatch({type:'end'});setAnnouncement('Preview reset.');}
   function point(e) {const r=e.currentTarget.getBoundingClientRect();return [Math.round((e.clientX-r.left)/r.width*1000),Math.round((e.clientY-r.top)/r.height*640)];}
@@ -117,15 +159,15 @@ function TeacherDemo() {
   function end() {if(stroke.current){const finished=stroke.current;setStrokes(s=>[...s,finished]);stroke.current=null;setCurrent(null);}}
   function annotation(s,i) {return <polyline key={i} points={s.points.map(p=>p.join(',')).join(' ')} fill="none" stroke={s.color} strokeWidth={s.pen==='highlight'?28:5} opacity={s.pen==='highlight'?.4:1} strokeLinecap="round" strokeLinejoin="round"/>;}
   return <div className="teacher-demo" ref={root} onKeyDown={e=>{if(e.key==='Escape'){if(more){setMore(false);menuButton.current?.focus();}else if(draw){setDraw(false);setCurrent(null);stroke.current=null;}else if(tool)closeTool();}if(draw&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();setStrokes(s=>s.slice(0,-1));}}}>
-    <div className="td-intro"><div><h2>Teacher toolbar</h2><p>Sample lesson · Simulated captions and classroom</p></div><button className="td-reset" onClick={reset}><Icon name="undo"/>Reset preview</button></div>
-    <div className="td-shortcuts" aria-label="Preview activities"><span>Try a classroom moment</span><button onClick={()=>{setCaption(true);setPhrase(p=>(p+1)%captions.length);}}>Translate a sentence</button><button onClick={()=>setTool('picker')}>Pick a student</button><button onClick={()=>setTool('classroom')}>Connect a classroom</button><button onClick={()=>{setDraw(true);setTool(null);}}>Annotate the slide</button></div>
+    <div className="td-intro"><div><h2>Try Layers Teacher</h2><p>Explore a sample science lesson. No microphone or account needed.</p></div><button className="td-reset" onClick={reset}><Icon name="undo"/>Reset preview</button></div>
+    <div className="td-shortcuts" aria-label="Preview activities"><button className="td-online-link" data-tool="online" aria-pressed={tool==='online'} onClick={()=>choose('online')}><Icon name="online"/>Online Teaching</button><button onClick={()=>{if(tool==='online')setTool(null);setCaption(true);setPhrase(p=>(p+1)%captions.length);}}>Translate a sentence</button><button onClick={()=>setTool('picker')}>Pick a student</button><button onClick={()=>setTool('classroom')}>Connect a classroom</button><button onClick={()=>{setDraw(true);setTool(null);}}>Annotate the slide</button></div>
     <div className={`td-desktop ${draw?'td-drawing':''}`}>
       <div className="td-desktop-bar"><span><Icon name="layers"/>Science lesson.pptx</span><span>Windows app preview</span></div>
-      <div className="td-dock" aria-label="Layers Teacher toolbar"><div className="td-dock-brand"><Icon name="layers"/><strong>Layers</strong></div><div className="td-dock-languages"><span>English</span><span aria-hidden="true">→</span><select aria-label="Translation language" value={language} onChange={e=>setLanguage(e.target.value)}>{['Japanese','Chinese','Vietnamese'].map(l=><option key={l}>{l}</option>)}</select></div><div className="td-dock-tools"><button aria-pressed={caption} onClick={()=>setCaption(!caption)}><Icon name="caption"/>Caption</button>{['timer','picker'].map(t=><button data-tool={t} key={t} aria-pressed={tool===t} onClick={()=>choose(t)}><Icon name={t}/>{names[t]}</button>)}<button aria-pressed={draw} onClick={()=>{setDraw(!draw);setTool(null);}}><Icon name="draw"/>Draw</button><button data-tool="classroom" aria-pressed={tool==='classroom'} onClick={()=>choose('classroom')}><Icon name="classroom"/>Classroom</button><div className="td-more-wrap"><button ref={menuButton} aria-expanded={more} aria-controls="td-more-tools" onClick={()=>setMore(!more)}><Icon name="more"/>More</button>{more&&<div ref={menuRef} id="td-more-tools" className="td-more-menu">{['dictionary','noise'].map(t=><button data-tool={t} key={t} onClick={()=>choose(t)}><Icon name={t}/>{names[t]}</button>)}</div>}</div></div></div>
-      {Object.keys(names).map(t=><div key={`${t}-${resetId}`} className="td-tool-host" hidden={tool!==t}><Window tool={t} active={tool===t} close={closeTool}>{t==='timer'?<Timer timer={timer} setTimer={setTimer} now={now}/>:t==='picker'?<Picker/>:t==='classroom'?<Classroom room={room} dispatch={dispatch}/>:t==='dictionary'?<Dictionary language={language}/>:<Noise/>}</Window></div>)}
+      <div className="td-dock" aria-label="Layers Teacher toolbar"><div className="td-dock-brand"><Icon name="layers"/><strong>Layers</strong></div><div className="td-dock-languages"><span>English</span><span aria-hidden="true">→</span><select aria-label="Translation language" value={language} onChange={e=>setLanguage(e.target.value)}>{['Japanese','Chinese','Vietnamese'].map(l=><option key={l}>{l}</option>)}</select></div><div className="td-dock-tools"><button aria-pressed={caption} onClick={()=>{if(tool==='online')setTool(null);setCaption(!caption)}}><Icon name="caption"/>Caption</button>{['timer','picker'].map(t=><button data-tool={t} key={t} aria-pressed={tool===t} onClick={()=>choose(t)}><Icon name={t}/>{names[t]}</button>)}<button aria-pressed={draw} onClick={()=>{setDraw(!draw);setTool(null);}}><Icon name="draw"/>Draw</button><button data-tool="classroom" aria-pressed={tool==='classroom'} onClick={()=>choose('classroom')}><Icon name="classroom"/>Classroom</button><div className="td-more-wrap"><button ref={menuButton} aria-expanded={more} aria-controls="td-more-tools" onClick={()=>setMore(!more)}><Icon name="more"/>More</button>{more&&<div ref={menuRef} id="td-more-tools" className="td-more-menu">{['online','dictionary','noise'].map(t=><button data-tool={t} key={t} onClick={()=>choose(t)}><Icon name={t}/>{names[t]}</button>)}</div>}</div></div></div>
+      {Object.keys(names).map(t=><div key={`${t}-${resetId}`} className="td-tool-host" hidden={tool!==t}><Window tool={t} active={tool===t} close={closeTool}>{t==='timer'?<Timer timer={timer} setTimer={setTimer} now={now}/>:t==='picker'?<Picker/>:t==='classroom'?<Classroom room={room} dispatch={dispatch}/>:t==='dictionary'?<Dictionary language={language}/>:t==='online'?(tool==='online'?<OnlineLesson/>:null):<Noise/>}</Window></div>)}
       {draw&&<aside className="td-draw-palette" aria-label="Drawing palette"><strong>Draw</strong>{[['pen','Pen'],['highlight','Highlighter']].map(([key,label])=><button key={key} aria-label={label} aria-pressed={pen===key} onClick={()=>setPen(key)}>{key==='pen'?<Icon name="draw"/>:key==='highlight'?<span className="td-highlight-icon"/>:<Icon name="undo"/>}</button>)}<div className="td-colors">{[['#ff4444','Red'],['#ffdd00','Yellow'],['#3498db','Blue'],['#2ed573','Green']].map(([c,name])=><button key={c} aria-label={`${name} ink`} aria-pressed={color===c} onClick={()=>setColor(c)}><span style={{background:c}}/></button>)}</div><button aria-label="Undo annotation" disabled={!strokes.length} onClick={()=>setStrokes(s=>s.slice(0,-1))}><Icon name="undo"/></button><button onClick={()=>setStrokes([])}>Clear</button><button aria-label="Exit drawing" onClick={()=>setDraw(false)}><Icon name="close"/></button></aside>}
       <div className="td-lesson-area">
-        {caption&&<div className="td-caption" aria-live="polite"><span className="td-caption-label">Caption · English → {language} <small>Sample</small></span><span>{captions[phrase].en}</span><strong lang={{Japanese:'ja',Chinese:'zh',Vietnamese:'vi'}[language]}>{captions[phrase][language]}</strong><button aria-label="Next sample caption" onClick={()=>setPhrase(p=>(p+1)%captions.length)}><Icon name="next"/></button></div>}
+        {caption&&tool!=='online'&&<div className="td-caption"  aria-live="polite"><span className="td-caption-label">Caption · English → {language} <small>Sample</small></span><span>{captions[phrase].en}</span><strong lang={{Japanese:'ja',Chinese:'zh',Vietnamese:'vi'}[language]}>{captions[phrase][language]}</strong><button aria-label="Next sample caption" onClick={()=>setPhrase(p=>(p+1)%captions.length)}><Icon name="next"/></button></div>}
         <div className="td-slide">
           <div className="td-slide-heading"><span>SCIENCE / CLASS 4B</span><span>0{slide+1}</span></div><h3>{slide===0?'How do plants make food?':'Everything is connected.'}</h3><p>{slide===0?'A little sunlight. A lot of possibility.':'Every plant is part of an ecosystem.'}</p><Plant/><div className="td-slide-prompt"><small>THINK · PAIR · SHARE</small><strong>{slide===0?'What does a plant need to grow?':'What happens if one part changes?'}</strong><span>Discuss your ideas with a partner.</span></div>
           <svg className="td-ink" viewBox="0 0 1000 640" preserveAspectRatio="none" role="img" aria-label={`${strokes.length} annotations on lesson slide`} onPointerDown={begin} onPointerMove={move} onPointerUp={end} onPointerCancel={end}>{strokes.map(annotation)}{current&&annotation(current,'current')}</svg>

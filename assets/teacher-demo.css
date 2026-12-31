@@ -12,3 +12,30 @@
 .td-titlebar{cursor:grab;touch-action:none;user-select:none}.td-titlebar:active{cursor:grabbing}
 @media(max-width:800px){.td-window{transform:none!important;order:2;scroll-margin-top:90px}.td-lesson-area{order:3}.td-draw-palette{order:2}.td-titlebar{cursor:default;touch-action:auto}}
 @media(prefers-reduced-motion:reduce){.td-desktop button{transition:none}}
+
+/* Windows Online Teaching pilot. Student and private samples stay separate. */
+.td-shortcuts .td-online-link{background:var(--layers-accent);color:white;border-color:transparent}
+.td-shortcuts .td-online-link:is(:hover,[aria-pressed=true]){background:#104a48}
+.td-online-link svg{width:18px;height:18px}
+.td-call{display:grid;gap:10px;font-size:13px;line-height:1.45}
+.td-call-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.td-call-top span{color:#93eed9;font-weight:700}
+.td-call label{display:flex;align-items:center;gap:9px;min-height:36px;font-size:13px;color:var(--td-text)}
+.td-call label input[type=checkbox]{width:18px;height:18px;min-height:0;flex:none;margin:0;padding:0;accent-color:#89ebd5}
+.td-call button.td-session{background:#95ebd6;color:#112d2c;font-weight:700}
+.td-call button.td-session:hover{background:#c2f4e9}
+.td-call kbd{font:700 12px monospace;border:1px solid #69758d;padding:2px 5px;border-radius:4px}
+.td-feed{display:grid;gap:3px;padding:12px;border-radius:8px;background:#0c111b}
+.td-feed strong{color:#94ead5;font-size:12px}
+.td-private{background:#252d46}
+.td-private strong{color:#bdcaff}
+.td-call small{color:var(--td-muted);font-size:12px}
+@media(max-width:800px){.td-shortcuts .td-online-link{flex-basis:100%}.td-online .td-window-body{padding:12px}}
+.site .teacher-hero{padding-block:46px}
+.teacher-pilot{display:grid;grid-template-columns:1fr 1.15fr;gap:32px 6%;align-items:start}
+.teacher-pilot .notice{grid-column:1/-1;margin:0}
+.teacher-steps{border:1px solid var(--layers-border);border-radius:18px;padding:clamp(18px,3vw,36px);background:white}
+.teacher-steps kbd{display:inline-block;background:#183844;color:white;font:700 14px monospace;padding:5px 9px;border-radius:6px;margin-right:10px}
+.site .teacher-steps p:has(kbd){margin-bottom:6px}
+.site .teacher-steps p:last-child{margin-bottom:0}
+@media(max-width:800px){.teacher-pilot{grid-template-columns:1fr}.site .teacher-hero{padding-block:30px}}
